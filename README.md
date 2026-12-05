@@ -110,7 +110,7 @@ mvn test
 | `--port` | web dashboard port | `8080` |
 | `--alerts` | how many alerts to print on the console | `15` |
 
-Example: `--mode=web --interval=20 --predictor=linear` replays the data faster with the linear-regression model. If port 8080 is busy, add `--port=8081`. The audit log is written to `logs/audit.log` (git-ignored).
+Example: `--mode=web --interval=20 --predictor=linear` replays the data faster with the linear-regression model. If port 8080 is busy, add `--port=8081`. The audit log is written to `logs/audit.log` (git-ignored); each run appends to it, so earlier runs are kept.
 
 **Expected batch output (abridged):**
 ```
@@ -208,7 +208,7 @@ Audit log: 2577 entries, integrity check: PASSED
 ## Testing
 
 - **Framework:** JUnit 5, run by Maven Surefire (`mvn test`).
-- **181 tests in 33 test classes, all passing.**
+- **216 tests in 38 test classes, all passing** (181 from Phase 3 plus 35 added in Phase 4 QA).
 - **Unit tests** cover every main component: compliance rules and boundaries, statistics, CSV reading (bad rows, BOM, padding, both datasets), storage units (running statistics, 48-reading history, copies), alerts and the alert manager (acknowledge, silence, re-arm), commands and auditing, both prediction models, the forecaster and the prediction service (history, strategy switching, forecasts from a storage unit), model evaluation, forecasts, sensors and the factory, the simulator, JSON output, the web server's endpoints and error handling, desktop table models, console output, and command-line options.
 - **Integration tests** run the whole system end to end:
   - `BatchWorkflowIntegrationTest` (3): the primary use case on the full IoT.csv (exact counts 2,404 / 2,207 / 366, contractor FAIL, alerts reaching all three observers, audit integrity, printed summary), the at-least-100-readings-per-second throughput target, and the high-frequency dataset.
@@ -216,7 +216,8 @@ Audit log: 2577 entries, integrity check: PASSED
   - `OperatorWorkflowIntegrationTest` (3): a warming room raises alerts and the alarm; the operator silences and acknowledges over HTTP; the actions are audited and the hash chain stays intact; a new critical reading re-arms the alarm; switching the model from the dashboard changes forecasts.
   - `SensorSimulatorTest` (3) and `PredictionIntegrationTest` (2): sensors through the full pipeline concurrently; both models backtested on IoT.csv.
   - `DashboardServerTest` also starts the real web server and calls every endpoint over HTTP.
-- **Coverage:** not measured with a tool yet (planned for the QA phase).
+- **Phase 4 QA tests** (one class per member): `DatasetLoadingQaTest`, `PredictionQaTest`, `DashboardServerQaTest`, `DesktopViewQaTest`, `AuditLogPersistenceQaTest`. Each defect found in Phase 4 has a test that fails on the Phase 3 code and passes now.
+- **Coverage:** 81.9% of all main-code lines (77.0% before Phase 4); 96.6% without `Main` and the Swing window layout, which are tested by running them. See `docs/phase4/`.
 
 ```bash
 mvn test                                         # all tests
@@ -224,9 +225,28 @@ mvn test -Dtest='*IntegrationTest'               # integration tests only
 mvn test -Dtest=OperatorWorkflowIntegrationTest  # one test class
 ```
 
+## Phase 4: Testing and QA
+
+The full QA report is in [`docs/phase4/Phase4_QA_Documentation.docx`](docs/phase4/Phase4_QA_Documentation.docx) (also as PDF): strategy, scope, environment, 56 documented test cases traced to FR1–FR6 and the non-functional requirements, the automated suite and coverage report, defects and summary.
+
+- **Results:** 56 documented tests (41 functional, 15 non-functional): 50 passed on the first run, 6 failed, were fixed and passed on retest. 216 of 216 JUnit tests pass.
+- **System and UI tests:** all four run modes with good and bad input (S-01 to S-16); the web dashboard driven in Chrome (load, every operator button, console errors, phone-size screen); the desktop window's buttons clicked on a virtual display.
+- **Measured:** about 174,000 readings/s in batch (target 100/s); live multi-threaded run identical to batch; `/api/status` median 1.8 ms.
+
+| Defect | Fix | Owner |
+|---|---|---|
+| D-01 A dataset with no valid rows crashed with a stack trace | Clear "No valid readings" message, exit code 1 | Togzhan |
+| D-02 A mistyped `--data` path gave a misleading "not found on classpath" message | Message names the path and both places checked | Togzhan |
+| D-03 `logs/audit.log` was overwritten at every start; a second copy emptied a running copy's log | The log is appended to, never overwritten (NIST AU-9) | Aakriti |
+| D-04 Acknowledging an alert that is not active returned HTTP 200 | Returns 404 (still audited) | Anqi |
+| D-05 Chart y-axis labels overlapped during spikes | At most about 8 labels | Anqi |
+| D-06 Browser console 404 for `/favicon.ico` | Inline empty icon | Anqi |
+| D-07 One console-colour test failed once on Windows (Phase 2) | Open: passes on Linux; needs a Windows re-run | — |
+
 ## Known Issues
 
-- `ConsoleAlertViewTest.nonCompliantAlertIsPrintedInRed` failed once on a teammate's Windows machine in Phase 2 (Java 25); we will recheck it on Windows in QA.
+- D-07: `ConsoleAlertViewTest.nonCompliantAlertIsPrintedInRed` failed once on a teammate's Windows machine in Phase 2 (Java 25). It passes on Linux with Java 21; it still needs a re-run on Windows.
+- `verifyIntegrity()` checks the current run's hash chain in memory; there is no command yet to re-verify `logs/audit.log` from disk across runs.
 - Humidity is read and stored but not analyzed.
 - A room needs a few readings before it has a forecast (moving average 1, linear regression 2).
 - `--mode=gui` needs a screen; without one the program suggests `--mode=web`. In web mode the program keeps serving after the simulation ends, until Ctrl+C.
@@ -239,6 +259,17 @@ mvn test -Dtest=OperatorWorkflowIntegrationTest  # one test class
 - Add authentication to the web dashboard and serve it over HTTPS if it is ever deployed beyond a single machine.
 
 ## Team Contributions
+
+**Phase 4 (testing and QA):**
+
+| Member | Phase 4 |
+|---|---|
+| Aakriti Kaul | Tests for compliance, alerts and audit logging (FR3, FR5, FR6) and run options; fixed D-03 (audit log appended, never overwritten); `AuditLogPersistenceQaTest`; QA report sections 1 and 6, document assembly; README Phase 4 |
+| Yazi Zhang | Tests for statistics and prediction (FR2): early-warning acceptance tests, edge cases, model accuracy; `PredictionQaTest`; QA report sections 4.3 and 4.4 (suite summary, coverage) |
+| Togzhan Usseiin | Tests for ingestion and live simulation (FR1), throughput and concurrency; fixed D-01 and D-02; `DatasetLoadingQaTest`; QA report sections 3 and 5 (environment, defects) |
+| Anqi Zhou | Tests for the web and desktop dashboards (FR4, FR5 screens), REST API errors, browser and phone checks; fixed D-04, D-05, D-06; `DashboardServerQaTest`, `DesktopViewQaTest`; QA report section 2 (scope) |
+
+**Phases 2 and 3:**
 
 | Member | Phase 2 | Phase 3 |
 |---|---|---|

@@ -8,6 +8,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -47,7 +48,9 @@ public final class AuditLogger implements AlertListener {
     }
 
     /**
-     * Also writes entries to a file from now on (the file is overwritten).
+     * Also writes entries to a file from now on. New entries are appended, so the records
+     * of earlier runs are kept (NIST SP 800-53 AU-9: audit records are never overwritten).
+     * Each run starts its own hash chain, beginning with a SYSTEM "started" entry.
      *
      * @param file the log file, e.g. logs/audit.log
      * @throws UncheckedIOException if the file cannot be created
@@ -59,7 +62,8 @@ public final class AuditLogger implements AlertListener {
             if (parent != null) {
                 Files.createDirectories(parent);
             }
-            fileWriter = Files.newBufferedWriter(file, StandardCharsets.UTF_8);
+            fileWriter = Files.newBufferedWriter(file, StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.APPEND, StandardOpenOption.WRITE);
         } catch (IOException e) {
             throw new UncheckedIOException("Could not open audit log " + file, e);
         }

@@ -1,0 +1,44 @@
+class	covered	total	missed
+edu.northeastern.coldstorage.Main	0	72	30,32,33,38,39,40,41,42,43,44,45,46,47,50,51,52,53,54,56,59,60,61,62,63,64,65,67,69,70,72,73,75,76,79,80,82,87,88,89,90,91,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,115,116,117,118,120,121,122,123,124,125,126,127,128,129,131,132
+edu.northeastern.coldstorage.alerts.AlertManager	42	42	
+edu.northeastern.coldstorage.app.AppOptions	68	68	
+edu.northeastern.coldstorage.app.MonitoringSystem	81	89	134,135,136,137,142,182,183,214
+edu.northeastern.coldstorage.command.AcknowledgeAlertCommand	8	8	
+edu.northeastern.coldstorage.command.AcknowledgeAllAlertsCommand	6	6	
+edu.northeastern.coldstorage.command.ChangePredictorCommand	7	7	
+edu.northeastern.coldstorage.command.CommandInvoker	11	11	
+edu.northeastern.coldstorage.command.SilenceAlarmCommand	6	6	
+edu.northeastern.coldstorage.controller.MonitorController	61	61	
+edu.northeastern.coldstorage.data.ColdStorageDataReader	52	52	
+edu.northeastern.coldstorage.logging.AuditEntry	25	27	58,59
+edu.northeastern.coldstorage.logging.AuditLogger	45	51	67,68,128,129,152,153
+edu.northeastern.coldstorage.ml.ComplianceChecker	29	29	
+edu.northeastern.coldstorage.ml.LinearRegressionPredictor	31	31	
+edu.northeastern.coldstorage.ml.MovingAveragePredictor	20	20	
+edu.northeastern.coldstorage.ml.PredictionModel	18	18	
+edu.northeastern.coldstorage.ml.PredictionService	48	48	
+edu.northeastern.coldstorage.ml.Predictor	1	1	
+edu.northeastern.coldstorage.ml.PredictorChecks	7	9	9,10
+edu.northeastern.coldstorage.ml.PredictorEvaluator	22	24	21,22
+edu.northeastern.coldstorage.ml.StatisticsCalculator	17	19	11,13
+edu.northeastern.coldstorage.ml.TemperatureForecaster	21	21	
+edu.northeastern.coldstorage.ml.TemperaturePredictor	6	6	
+edu.northeastern.coldstorage.model.Alert	17	18	71
+edu.northeastern.coldstorage.model.ComplianceStatus	11	11	
+edu.northeastern.coldstorage.model.Forecast	11	11	
+edu.northeastern.coldstorage.model.MonitoringReport	19	22	36,37,38
+edu.northeastern.coldstorage.model.SensorReading	30	31	71
+edu.northeastern.coldstorage.model.StorageUnit	52	52	
+edu.northeastern.coldstorage.sensor.CsvReplaySensor	9	9	
+edu.northeastern.coldstorage.sensor.SensorFactory	4	6	15,17
+edu.northeastern.coldstorage.sensor.SensorSimulator	44	50	70,72,94,96,97,98
+edu.northeastern.coldstorage.sensor.SensorType	3	3	
+edu.northeastern.coldstorage.sensor.SpikeSensor	18	18	
+edu.northeastern.coldstorage.view.ConsoleAlertView	72	72	
+edu.northeastern.coldstorage.view.desktop.AlertTableModel	24	24	
+edu.northeastern.coldstorage.view.desktop.DesktopDashboard	0	158	53,54,60,61,62,63,64,65,66,67,68,73,74,75,76,77,81,82,83,84,85,86,87,88,92,93,94,96,97,98,102,105,106,108,111,112,113,115,116,117,118,119,121,122,123,125,126,127,129,130,131,133,134,135,136,137,138,141,142,143,145,146,147,148,149,151,152,153,154,155,157,158,160,161,162,163,164,165,166,167,168,169,170,171,173,175,176,177,178,179,180,181,185,186,187,188,189,190,191,192,194,195,196,197,198,199,200,202,203,204,205,206,212,213,214,215,216,217,221,222,223,224,225,226,227,228,229,231,232,233,237,238,239,240,241,242,244,247,248,249,250,251,252,253,254,256,257,258,260,263,264,265,266,269,273,274,275,276
+edu.northeastern.coldstorage.view.desktop.RoomTableModel	28	28	
+edu.northeastern.coldstorage.view.desktop.StatusCellRenderer	30	30	
+edu.northeastern.coldstorage.view.web.DashboardJson	90	93	24,25,111
+edu.northeastern.coldstorage.view.web.DashboardServer	82	86	92,111,112,177
+edu.northeastern.coldstorage.view.web.JsonWriter	68	70	134,135
