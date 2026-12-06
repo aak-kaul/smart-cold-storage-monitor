@@ -86,9 +86,24 @@ public class MonitoringSystem {
         ColdStorageDataReader reader = new ColdStorageDataReader();
         String source = options.getData();
         Path file = Path.of(source);
-        List<SensorReading> readings = Files.isRegularFile(file)
-                ? reader.readFromFile(file)
-                : reader.readFromResource(source);
+        List<SensorReading> readings;
+        if (Files.isRegularFile(file)) {
+            readings = reader.readFromFile(file);
+        } else {
+            try {
+                readings = reader.readFromResource(source);
+            } catch (IOException e) {
+                // D-02: name the path that was tried and the other place we looked.
+                throw new IOException("Dataset not found: \"" + source + "\". Checked the file path "
+                        + file.toAbsolutePath() + " and the bundled datasets in src/main/resources"
+                        + " (IoT.csv, cold_storage_high_frequency.csv).", e);
+            }
+        }
+        // D-01: a file with no valid rows used to crash later with a stack trace.
+        if (readings.isEmpty()) {
+            throw new IllegalArgumentException("No valid readings in " + source + " ("
+                    + reader.getSkippedRowCount() + " invalid rows skipped)");
+        }
         String message = String.format("Loaded %d readings from %s (%d invalid rows skipped)",
                 readings.size(), source, reader.getSkippedRowCount());
         audit.log(AuditLogger.SYSTEM, message);
