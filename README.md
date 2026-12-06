@@ -217,7 +217,7 @@ Audit log: 2577 entries, integrity check: PASSED
   - `SensorSimulatorTest` (3) and `PredictionIntegrationTest` (2): sensors through the full pipeline concurrently; both models backtested on IoT.csv.
   - `DashboardServerTest` also starts the real web server and calls every endpoint over HTTP.
 - **Phase 4 QA tests** (one class per member): `DatasetLoadingQaTest`, `PredictionQaTest`, `DashboardServerQaTest`, `DesktopViewQaTest`, `AuditLogPersistenceQaTest`. Each defect found in Phase 4 has a test that fails on the Phase 3 code and passes now.
-- **Coverage:** 81.9% of all main-code lines (77.0% before Phase 4); 96.6% without `Main` and the Swing window layout, which are tested by running them. See `docs/phase4/`.
+- **Coverage:** 80.8% of all main-code lines (77.0% before Phase 4); 95.2% without `Main` and the Swing window layout, which are tested by running them. See `docs/phase4/`.
 
 ```bash
 mvn test                                         # all tests
