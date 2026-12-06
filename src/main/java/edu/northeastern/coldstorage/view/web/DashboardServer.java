@@ -28,7 +28,7 @@ import java.util.concurrent.Executors;
  * GET  /                               the dashboard page
  * GET  /api/status                     totals, limits, rooms, forecasts (JSON)
  * GET  /api/alerts                     active and recent alerts (JSON)
- * POST /api/alerts/{id}/acknowledge    acknowledge one alert
+ * POST /api/alerts/{id}/acknowledge    acknowledge one alert (404 if it is not active)
  * POST /api/alerts/acknowledge-all     acknowledge every active alert
  * POST /api/alarm/silence              silence the alarm
  * POST /api/predictor?model=linear     switch prediction model (linear | moving-average)
@@ -143,7 +143,13 @@ public class DashboardServer {
             result = invoker.execute(OPERATOR, new ChangePredictorCommand(controller, model));
         } else if (path.matches("/api/alerts/\\d+/acknowledge")) {
             long id = Long.parseLong(path.split("/")[3]);
-            result = invoker.execute(OPERATOR, new AcknowledgeAlertCommand(alertManager, id));
+            boolean active = alertManager.findActive(id).isPresent();
+            result = invoker.execute(OPERATOR, new AcknowledgeAlertCommand(alertManager, id)); // audited either way
+            if (!active) {
+                // Unknown or already acknowledged alert: 404 so API clients can tell (Phase 4 defect D-04).
+                send(exchange, 404, "application/json", DashboardJson.message(result));
+                return;
+            }
         } else {
             send(exchange, 404, "application/json", DashboardJson.message("Not found: " + path));
             return;
